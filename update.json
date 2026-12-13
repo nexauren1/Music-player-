@@ -1,8 +1,8 @@
 {
-  "versionCode": 31,
-  "versionName": "1.9.5",
+  "versionCode": 33,
+  "versionName": "1.9.7",
   "apkUrl": "https://github.com/nexauren1/Music-player-/releases/latest/download/app-release.apk",
-  "sha256": "161c59f13afad8fc919cd0408ddbe2c3b9ec8a270a8db01ffd53c70b30e51497",
-  "sizeBytes": 22814453,
+  "sha256": "73ed5fa28361b1d12a6fcc0f572836a7c7d0acd3a9943d8a68b556317b6b5ac1",
+  "sizeBytes": 22863601,
   "changelog": "Production release: polished mini player, persistent equalizer, Premium effects, multilingual interface and stability improvements."
 }
