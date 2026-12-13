@@ -55,6 +55,7 @@ fun AudioLabScreen(
     val premiumActive = premium.cloudSynced && premium.verified && when (premium.plan) {
         PremiumPlan.LIFETIME -> true
         PremiumPlan.QUARTERLY -> premium.expiresAtMillis == null || premium.expiresAtMillis > System.currentTimeMillis()
+        PremiumPlan.SHARED -> true
         PremiumPlan.NONE -> false
     }
 
