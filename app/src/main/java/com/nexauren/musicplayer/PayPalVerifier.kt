@@ -146,6 +146,7 @@ object PayPalCheckout {
                 val path = when (plan) {
                     PremiumPlan.QUARTERLY -> "/paypal/checkout/quarterly"
                     PremiumPlan.LIFETIME -> "/paypal/checkout/lifetime"
+                    PremiumPlan.SHARED -> error("Shared Premium is managed by account sharing.")
                     PremiumPlan.NONE -> error("Choose a Premium plan.")
                 }
                 val returnUrl = "musicplayer://paypal/success"

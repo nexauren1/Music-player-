@@ -67,6 +67,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Search
@@ -347,6 +348,7 @@ private enum class AppScreen(private val key: String) {
     ACCOUNT("Account"),
     EQUALIZER("Equalizer"),
     AUDIO_LAB("Audio Lab"),
+    PULSE("Pulse Studio"),
     FOLDERS("Folders"),
     VIDEOS("Videos"),
     PREMIUM("Premium"),
@@ -608,6 +610,7 @@ private fun MusicPlayerRoot(
                         AppScreen.ACCOUNT to Icons.Filled.Person,
                         AppScreen.EQUALIZER to Icons.Filled.Tune,
                         AppScreen.AUDIO_LAB to Icons.Filled.Tune,
+                        AppScreen.PULSE to Icons.Filled.Tune,
                         AppScreen.FOLDERS to Icons.Filled.Folder,
                         AppScreen.VIDEOS to Icons.Filled.VideoLibrary,
                         AppScreen.PREMIUM to Icons.Filled.Star,
@@ -873,6 +876,12 @@ private fun MusicPlayerRoot(
                         currentSong = currentSong,
                         onBack = { screen = AppScreen.HOME },
                         premium = premiumSnapshot
+                    )
+                    AppScreen.PULSE -> PulseScreen(
+                        modifier = Modifier.padding(padding),
+                        vm = vm,
+                        currentSong = currentSong,
+                        playing = playing
                     )
                     AppScreen.FOLDERS -> FolderScreen(
                         modifier = Modifier.padding(padding),
@@ -3515,6 +3524,7 @@ private fun AccountScreen(
                                     when (premium.plan) {
                                         PremiumPlan.LIFETIME -> "Lifetime Premium"
                                         PremiumPlan.QUARTERLY -> "Quarterly Premium"
+                                        PremiumPlan.SHARED -> "Shared Premium"
                                         PremiumPlan.NONE -> "No active Premium plan"
                                     },
                                     color = MaterialTheme.colorScheme.onSurfaceVariant

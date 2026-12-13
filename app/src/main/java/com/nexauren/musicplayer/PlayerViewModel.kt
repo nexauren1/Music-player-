@@ -10,6 +10,7 @@ import androidx.media3.common.Metadata
 import androidx.media3.common.Player
 import androidx.media3.common.PlaybackParameters
 import android.content.Context
+import android.net.Uri
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import kotlinx.coroutines.Dispatchers
@@ -569,6 +570,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                     .setTitle(title)
                     .setArtist(artist)
                     .setAlbumTitle(album)
+                    .setArtworkUri(Uri.parse("content://media/external/audio/albumart/$albumId"))
                     .build()
             )
             .build()
