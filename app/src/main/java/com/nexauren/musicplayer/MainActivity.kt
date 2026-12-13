@@ -341,6 +341,7 @@ private enum class AppScreen(private val key: String) {
     HOME("Home"),
     LIBRARY("Library"),
     FAVORITES("Favorites"),
+    PLAYLISTS("Playlists"),
     MOST_PLAYED("Most played"),
     RECENTLY_PLAYED("Recently played"),
     ACCOUNT("Account"),
@@ -601,6 +602,7 @@ private fun MusicPlayerRoot(
                         AppScreen.HOME to Icons.Filled.Home,
                         AppScreen.LIBRARY to Icons.Filled.LibraryMusic,
                         AppScreen.FAVORITES to Icons.Filled.Favorite,
+                        AppScreen.PLAYLISTS to Icons.Filled.PlaylistPlay,
                         AppScreen.MOST_PLAYED to Icons.Filled.BarChart,
                         AppScreen.RECENTLY_PLAYED to Icons.Filled.History,
                         AppScreen.ACCOUNT to Icons.Filled.Person,
@@ -738,7 +740,11 @@ private fun MusicPlayerRoot(
                             )
                         }
 
-                        NavigationBar(windowInsets = WindowInsets.navigationBars) {
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .88f),
+                            tonalElevation = 0.dp,
+                            windowInsets = WindowInsets.navigationBars
+                        ) {
                             val bottom = listOf(
                                 AppScreen.HOME to Icons.Filled.Home,
                                 AppScreen.LIBRARY to Icons.Filled.LibraryMusic,
@@ -749,7 +755,31 @@ private fun MusicPlayerRoot(
                                 NavigationBarItem(
                                     selected = screen == item,
                                     onClick = { screen = item },
-                                    icon = { Icon(icon, null) },
+                                    icon = {
+                                        Box(
+                                            Modifier.size(40.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (screen == item) Brush.radialGradient(
+                                                        listOf(
+                                                            MaterialTheme.colorScheme.primary.copy(alpha = .30f),
+                                                            MaterialTheme.colorScheme.primary.copy(alpha = .06f)
+                                                        )
+                                                    ) else Brush.linearGradient(
+                                                        listOf(Color.Transparent, Color.Transparent)
+                                                    )
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                icon,
+                                                null,
+                                                tint = if (screen == item) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
+                                    },
                                     label = { Text(item.label.split(' ').first()) }
                                 )
                             }
@@ -778,6 +808,11 @@ private fun MusicPlayerRoot(
                         title = I18n.t("Favorites"),
                         songs = vm.favorites(),
                         showPlays = false
+                    )
+                    AppScreen.PLAYLISTS -> PlaylistsScreen(
+                        modifier = Modifier.padding(padding),
+                        songs = songs,
+                        vm = vm
                     )
                     AppScreen.MOST_PLAYED -> SongListScreen(
                         modifier = Modifier.padding(padding),
@@ -2011,6 +2046,13 @@ private fun NowPlayingSheet(
     val repeatMode by vm.repeatModeState.collectAsState()
     val toastContext = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
+    val glowTransition = rememberInfiniteTransition(label = "now_playing_glow")
+    val glowAlpha by glowTransition.animateFloat(
+        .32f,
+        .72f,
+        infiniteRepeatable(tween(1250), RepeatMode.Reverse),
+        label = "artworkGlow"
+    )
     val sheetState = androidx.compose.material3.rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
@@ -2093,22 +2135,41 @@ private fun NowPlayingSheet(
                         .padding(horizontal = 18.dp)
                 ) {
                     Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(310.dp)
-                            .clip(RoundedCornerShape(30.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.primaryContainer,
-                                        MaterialTheme.colorScheme.secondaryContainer,
-                                        MaterialTheme.colorScheme.tertiaryContainer
-                                    )
-                                )
-                            ),
+                        Modifier.fillMaxWidth().height(326.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Artwork(song, Modifier.fillMaxSize())
+                        Box(
+                            Modifier.fillMaxWidth(.92f)
+                                .height(300.dp)
+                                .graphicsLayer { alpha = glowAlpha }
+                                .background(
+                                    Brush.radialGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = .42f),
+                                            MaterialTheme.colorScheme.secondary.copy(alpha = .18f),
+                                            Color.Transparent
+                                        )
+                                    ),
+                                    RoundedCornerShape(44.dp)
+                                )
+                        )
+                        Box(
+                            Modifier.fillMaxWidth()
+                                .height(300.dp)
+                                .clip(RoundedCornerShape(30.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.primaryContainer,
+                                            MaterialTheme.colorScheme.secondaryContainer,
+                                            MaterialTheme.colorScheme.tertiaryContainer
+                                        )
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Artwork(song, Modifier.fillMaxSize())
+                        }
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(
@@ -2186,9 +2247,14 @@ private fun NowPlayingSheet(
                             }
                             IconButton(onClick = vm::previous) { Icon(Icons.Filled.SkipPrevious, I18n.t("Previous track"), Modifier.size(30.dp)) }
                             Surface(
-                                Modifier.size(70.dp),
+                                Modifier.size(70.dp).graphicsLayer {
+                                    val pulse = if (playing) 1.035f else 1f
+                                    scaleX = pulse
+                                    scaleY = pulse
+                                },
                                 shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                shadowElevation = if (playing) 18.dp else 6.dp
                             ) {
                                 IconButton(onClick = vm::togglePlayPause) {
                                     Icon(
