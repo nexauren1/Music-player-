@@ -236,7 +236,7 @@ fun PlaylistsScreen(
                                 Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                                 Text(song.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             }
-                            Text(formatDuration(song.duration), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                            Text(formatPlaylistDuration(song.duration), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -472,4 +472,9 @@ private fun PlaylistEmptyState(title: String, subtitle: String) {
             )
         }
     }
+}
+
+private fun formatPlaylistDuration(milliseconds: Long): String {
+    val seconds = milliseconds.coerceAtLeast(0L) / 1000L
+    return "${seconds / 60L}:${(seconds % 60L).toString().padStart(2, '0')}"
 }
