@@ -33,6 +33,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     val shuffleEnabled = _shuffleEnabled.asStateFlow()
     private val _repeatMode = MutableStateFlow(Player.REPEAT_MODE_OFF)
     val repeatModeState = _repeatMode.asStateFlow()
+    private val _queueVersion = MutableStateFlow(0)
+    val queueVersion = _queueVersion.asStateFlow()
     val songs = _songs.asStateFlow()
 
     private val _currentSong = MutableStateFlow<Song?>(null)
@@ -115,6 +117,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                         replayGainDb.remove(mediaItem?.mediaId?.toLongOrNull())
                         applyEffectiveVolume()
                         syncWidget()
+                        _queueVersion.value += 1
                         if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
                             reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK
                         ) {
@@ -192,6 +195,23 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         syncCurrent(c.currentMediaItem)
         syncWidget()
         AppAnalytics.log("play_start", "song_id" to song.id.toString())
+    }
+
+    fun playSongs(songs: List<Song>) {
+        val c = controller ?: return
+        if (songs.isEmpty()) return
+        val playlist = songs.distinctBy { it.id }
+        c.setMediaItems(playlist.map { it.toMediaItem() }, 0, 0L)
+        c.prepare()
+        c.play()
+        repository.recordPlay(playlist.first().id)
+        audioEffects.attach(c.audioSessionId)
+        applyPlaybackParameters()
+        applyEffectiveVolume()
+        syncCurrent(c.currentMediaItem)
+        syncWidget()
+        _queueVersion.value += 1
+        AppAnalytics.log("playlist_play", "track_count" to playlist.size.toString())
     }
 
     fun togglePlayPause() {
@@ -309,6 +329,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         val currentIndex = c.currentMediaItemIndex.takeIf { it >= 0 } ?: -1
         val insertIndex = (currentIndex + 1).coerceIn(0, c.mediaItemCount)
         c.addMediaItem(insertIndex, item)
+        _queueVersion.value += 1
         AppAnalytics.log("play_next", "song_id" to song.id.toString())
     }
 
@@ -321,6 +342,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         } else {
             c.addMediaItem(c.mediaItemCount, item)
         }
+        _queueVersion.value += 1
         AppAnalytics.log("queue_add", "song_id" to song.id.toString())
     }
 
@@ -339,6 +361,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
         if (c.playbackState == Player.STATE_IDLE) c.prepare()
+        _queueVersion.value += 1
         AppAnalytics.log("queue_videos_add", "count" to videos.size.toString())
     }
 
@@ -384,6 +407,30 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         c.removeMediaItem(index)
         syncCurrent(c.currentMediaItem)
         syncVideo(c.currentMediaItem)
+        _queueVersion.value += 1
+    }
+
+    fun moveQueueItem(fromIndex: Int, toIndex: Int) {
+        val c = controller ?: return
+        if (fromIndex !in 0 until c.mediaItemCount || toIndex !in 0 until c.mediaItemCount) return
+        if (fromIndex == toIndex) return
+        c.moveMediaItem(fromIndex, toIndex)
+        _queueVersion.value += 1
+    }
+
+    fun playQueueItem(index: Int) {
+        val c = controller ?: return
+        if (index !in 0 until c.mediaItemCount) return
+        c.seekTo(index, 0L)
+        c.play()
+    }
+
+    fun clearQueue() {
+        val c = controller ?: return
+        c.clearMediaItems()
+        syncCurrent(null)
+        syncVideo(null)
+        _queueVersion.value += 1
     }
 
     fun removeFromQueue(songId: Long) {
